@@ -5,12 +5,12 @@ namespace TrifuIuliaLab7;
 
 public partial class ListEntryPage : ContentPage
 {
-    readonly ShoppingListDatabase database;
+    readonly IShopListService service;
 
-    public ListEntryPage(ShoppingListDatabase database)
+    public ListEntryPage(IShopListService service)
     {
         InitializeComponent();
-        this.database = database;
+        this.service = service;
     }
 
     // Se execută de fiecare dată când pagina devine vizibilă,
@@ -18,15 +18,30 @@ public partial class ListEntryPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        collectionView.ItemsSource = await database.GetShopListsAsync();
+
+        if (Connectivity.Current.NetworkAccess != NetworkAccess.Internet)
+        {
+            await DisplayAlertAsync("Fără conexiune",
+            "Verificați conexiunea la internet.", "OK");
+            return;
+        }
+        try
+        {
+            collectionView.ItemsSource = await service.GetShopListsAsync();
+        }
+        catch (HttpRequestException ex)
+        {
+            await DisplayAlertAsync("Eroare",
+            $"Listele nu au putut fi încărcate: {ex.Message}", "OK");
+        }
     }
 
     async void OnSearchBarTextChanged(object? sender, TextChangedEventArgs e)
     {
-        if (string.IsNullOrWhiteSpace(e.NewTextValue))
-            collectionView.ItemsSource = await database.GetShopListsAsync();
-        else
-            collectionView.ItemsSource = await database.SearchShopListsAsync(e.NewTextValue);
+       if (string.IsNullOrWhiteSpace(e.NewTextValue))
+           collectionView.ItemsSource = await service.GetShopListsAsync();
+       //else
+       //     collectionView.ItemsSource = await database.SearchShopListsAsync(e.NewTextValue);
     }
 
     async void OnShopListAddedClicked(object? sender, EventArgs e)

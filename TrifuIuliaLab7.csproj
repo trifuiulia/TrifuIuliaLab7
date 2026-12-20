@@ -68,7 +68,9 @@
 	<ItemGroup>
 		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
-		<PackageReference Include="sqlite-net-pcl" Version="1.11.285" />
+		<PackageReference Include="NuGet.Packaging" Version="8.0.1" />
+		<PackageReference Include="NuGet.Protocol" Version="8.0.1" />
+		<PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -81,6 +83,17 @@
 	  <MauiXaml Update="ListPage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
+	</ItemGroup>
+	
+	<ItemGroup>
+		<Compile Remove="ShoppingListAPI\**" />
+		<Content Remove="ShoppingListAPI\**" />
+		<EmbeddedResource Remove="ShoppingListAPI\**" />
+		<None Remove="ShoppingListAPI\**" />
+	</ItemGroup>
+	
+	<ItemGroup>
+	  <None Remove="Platforms\Android\Resources\xml\network_security_config.xml" />
 	</ItemGroup>
 
 </Project>
